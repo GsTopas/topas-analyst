@@ -383,7 +383,7 @@ function prognose(x) {
 
 let BUDGET = {}, BUDGET_HENTET = false;
 // 07-12: gammel model (pointmodellen) og ny model side om side, fra pris_model_sammenligning()
-let MODEL = {}, MODEL_HENTET = false, MODEL_FEJL = null;
+let MODEL = {}, MODEL_HENTET = false, MODEL_FEJL = null, SALGSSTART = {};
 let AFG = [], AFGK = {}, F = [], FK = {}, NAVN_SERIE = {}, PORT_FULD = false, START = {};
 // 26-11: landenavne fra region_land (VN = Vietnam). Uden tabellen bruges navnet fra rejsen som før.
 let LANDNAVN = {};
@@ -786,6 +786,8 @@ function webTxt(r) {
 }
 // ---------- gammel model (pointmodellen) mod ny model, 07-12 ----------
 async function hentModel() {
+  // 07-12 (Gorm): dato for første salg, når afgangen ikke er hævet ("siden start")
+  sb.rpc("pris_salgsstart_liste").then(({ data: ss, error: se }) => { if (!se && ss) { ss.forEach(x => { SALGSSTART[x.turkode] = x.salgsstart; }); if (T.fane === "gammel") tegnGammel(); } });
   const { data, error } = await sb.rpc("pris_model_sammenligning");
   if (error) MODEL_FEJL = error.code === "PGRST202" || /Could not find the function/i.test(error.message) ? "Sammenligningen med den gamle model er ikke bygget endnu." : error.message;
   else (data || []).forEach(m => { MODEL[m.turkode] = m; });
@@ -818,7 +820,7 @@ function modelAfsnit(t) {
   const m = MODEL[t];
   if (!m) return `<div class="afsnit"><h3>Gammel og ny model</h3><div class="tom">${MODEL_FEJL ? esc(MODEL_FEJL) : MODEL_HENTET ? "Afgangen er ikke med i sammenligningen (kun gruppeafgange 14–365 dage)." : "Henter …"}</div></div>`;
   const gU = m.gammel_udloest_af_salg
-    ? `Ja. ${tal(m.solgt_siden_stigning)} solgt siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"} løftede pointmodellen fra ${kr(m.gammel_pris_ved_stigning)} til ${kr(m.gammel_pris)}`
+    ? `Ja. ${tal(m.solgt_siden_stigning)} solgt siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart" + (SALGSSTART[t] ? " " + kortDato(SALGSSTART[t]) : "")} løftede pointmodellen fra ${kr(m.gammel_pris_ved_stigning)} til ${kr(m.gammel_pris)}`
     : m.gammel_forslag === "hæv" ? (m.solgt_siden_stigning > 0 ? `Nej. Salget siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"} (${tal(m.solgt_siden_stigning)}) har ikke ændret pointene` : `Nej. Intet salg siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"}`) : "–";
   const nU = m.ny_udloest_af_salg ? "Ja. Signalet er salg siden seneste stigning" : m.ny_forslag === "hæv" ? "Nej. Hæv skyldes andre signaler (tempo, få pladser eller foran sidste år)" : "–";
   return `<div class="afsnit"><h3>Gammel og ny model</h3>
@@ -894,7 +896,7 @@ function tegnGammel() {
       <td class="h tal">${kortDato(m.afrejse)} ${m.afrejse.slice(2, 4)}<div class="lille">${m.dage_til_afrejse} dage</div></td>
       <td class="h"><div class="bel"><span class="tal"><b>${m.solgt}</b><span class="lille">/${m.kapacitet}</span></span><span class="bar"><i style="width:${Math.min(100, 100 * m.solgt / (m.kapacitet || 1))}%"></i></span></div></td>
       <td class="h">${lyCelle(m)}</td>
-      <td class="h tal"><b>${tal(m.solgt_siden_stigning)}</b><div class="lille">${m.seneste_stigning ? "siden " + kortDato(m.seneste_stigning) : "siden start"}${m.nyt_salg_pax ? ` · +${m.nyt_salg_pax} i går` : ""}</div></td>
+      <td class="h tal"><b>${tal(m.solgt_siden_stigning)}</b><div class="lille">${m.seneste_stigning ? "siden " + kortDato(m.seneste_stigning) : SALGSSTART[m.turkode] ? `siden salgsstart ${kortDato(SALGSSTART[m.turkode])}${SALGSSTART[m.turkode].slice(0, 4) !== String(new Date().getFullYear()) ? " " + SALGSSTART[m.turkode].slice(2, 4) : ""}` : "siden salgsstart"}${m.nyt_salg_pax ? ` · +${m.nyt_salg_pax} i går` : ""}</div></td>
       <td class="h">${a ? chipProg(a.p) : '<span class="lille">–</span>'}</td>
       <td class="h tal">${tal(m.pris_nu)}</td>
       <td class="h">${gammelCelle(m.turkode)}</td>

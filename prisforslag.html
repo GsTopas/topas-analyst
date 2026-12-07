@@ -43,7 +43,7 @@ main{padding:14px 20px 40px}
 .seg button[aria-pressed=true]{background:var(--blaa);color:#fff}
 .seg .n{opacity:.75;margin-left:4px}
 .vlinje input[type=search],.vlinje select{border:1px solid var(--linje);border-radius:7px;background:#fff;padding:6px 10px}
-.vlinje input[type=search]{width:220px}
+.vlinje input[type=search]{width:160px}
 .knap{border:1px solid var(--linje);background:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:600}
 .knap:hover{border-color:var(--blaa);color:var(--blaa)}
 .knap.primaer{background:var(--blaa);border-color:var(--blaa);color:#fff}
@@ -59,7 +59,7 @@ th.h,td.h{text-align:right}
 th:hover{color:var(--blaa)}
 th .pil{font-size:10px;margin-left:3px}
 td{padding:6px 6px;border-bottom:1px solid #F0F0F0;vertical-align:middle;white-space:nowrap}
-#ark td,#ark th{padding-left:4px;padding-right:4px}
+#ark td,#ark th{padding-left:3px;padding-right:3px}
 #ark .bar{width:44px}
 tr.r{cursor:pointer}
 tr.r:hover td{background:#FAFBFC}
@@ -76,6 +76,16 @@ td.kode .navn{display:block;color:var(--graa);font-size:11px;max-width:120px;ove
 .chip.holdoeje{background:#F0F0F0;color:var(--graa)}
 .chip.ny{background:var(--creme);color:var(--tekst);margin-left:4px}
 .chip.gl{background:#EDEDED;color:var(--tekst);margin-left:4px}
+/* 07-12: gammel model (pointmodellen) ved siden af ny model, og "udløst af nyt salg" */
+.chip.salg{background:#fff;color:var(--blaa);border:1px solid var(--blaa);line-height:16px;margin-left:4px}
+.chip.gammel{background:#EDEDED;color:var(--tekst)}
+.chip.uenig{background:var(--creme);color:var(--tekst)}
+.gm{color:var(--blaa)}
+.modeller{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;line-height:1.4}
+.modeller>div{border:1px solid var(--linje);border-radius:6px;padding:8px}
+.modeller h4{margin:0 0 4px;font-size:11px;color:var(--graa);font-weight:600}
+.modeller .mu{margin-top:6px}.modeller .mg{margin-top:6px;color:var(--graa);font-size:11.5px}
+#gTabel td.nyb{max-width:260px;font-size:11.5px;color:var(--graa)}
 .chip.foran{background:var(--groen-lys);color:var(--groen)}
 .chip.paa{background:#F0F0F0;color:var(--tekst)}
 .chip.bagud{background:var(--roed-lys);color:var(--roed)}
@@ -236,8 +246,9 @@ textarea{width:100%;min-height:54px;border:1px solid var(--linje);border-radius:
   </div>
   <nav class="faner" role="tablist">
     <button role="tab" data-fane="idag" aria-selected="true">I dag <kbd>1</kbd></button>
-    <button role="tab" data-fane="port" aria-selected="false">Portefølje <kbd>2</kbd></button>
-    <button role="tab" data-fane="udfald" aria-selected="false">Udfald <kbd>3</kbd></button>
+    <button role="tab" data-fane="gammel" aria-selected="false">Gammel model <kbd>2</kbd></button>
+    <button role="tab" data-fane="port" aria-selected="false">Portefølje <kbd>3</kbd></button>
+    <button role="tab" data-fane="udfald" aria-selected="false">Udfald <kbd>4</kbd></button>
   </nav>
   <div class="hoejre"><span id="bruger"></span><a class="knap tilbage" id="tilbage" href="./" title="Tilbage til chatten i Topas BI Agent">← Tilbage til BI Agent</a></div>
 </header>
@@ -261,7 +272,8 @@ textarea{width:100%;min-height:54px;border:1px solid var(--linje);border-radius:
       <select id="maaned" title="Afrejsemåned"><option value="">Alle måneder</option></select>
       <select id="land" title="Land"><option value="">Alle lande</option></select>
       <label class="check"><input type="checkbox" id="kunNy"> Kun nye siden i går</label>
-      <input type="search" id="soeg" placeholder="Søg turkode eller rejse  ( / )">
+      <label class="check" title="Hæv-forslag, hvor signalet er salg siden seneste prisstigning (ny model) eller hvor salget siden seneste stigning har løftet pointmodellens pris (gammel model)"><input type="checkbox" id="kunSalg"> Udløst af salg</label>
+      <input type="search" id="soeg" placeholder="Søg  ( / )">
       <span style="margin-left:auto"></span>
       <button class="knap" id="excel">Hent som Excel</button>
     </div>
@@ -282,6 +294,26 @@ textarea{width:100%;min-height:54px;border:1px solid var(--linje);border-radius:
         </div>
       </div>
       <aside class="detalje" id="detalje"></aside>
+    </div>
+  </section>
+
+  <section id="fane-gammel" class="skjult">
+    <div class="vlinje">
+      <div class="seg" id="gKoe">
+        <button data-k="alle" aria-pressed="true">Alle gamle forslag<span class="n" id="gn-alle"></span></button>
+        <button data-k="salg" aria-pressed="false">Udløst af nyt salg<span class="n" id="gn-salg"></span></button>
+        <button data-k="uenig" aria-pressed="false">Ny model hæver ikke<span class="n" id="gn-uenig"></span></button>
+        <button data-k="kunny" aria-pressed="false">Kun ny model hæver<span class="n" id="gn-kunny"></span></button>
+      </div>
+      <select id="gLand" title="Land"><option value="">Alle lande</option></select>
+      <input type="search" id="gSoeg" placeholder="Søg turkode eller rejse">
+      <span style="margin-left:auto"></span>
+      <button class="knap" id="gExcel">Hent som Excel</button>
+    </div>
+    <div class="note" id="gNote" style="margin:0 0 8px"></div>
+    <div class="arbejde">
+      <div class="ark" id="gArk"><table id="gTabel"><thead><tr id="gThead"></tr></thead><tbody id="gLinjer"></tbody></table></div>
+      <aside class="detalje" id="detalje4"></aside>
     </div>
   </section>
 
@@ -350,6 +382,8 @@ function prognose(x) {
 }
 
 let BUDGET = {}, BUDGET_HENTET = false;
+// 07-12: gammel model (pointmodellen) og ny model side om side, fra pris_model_sammenligning()
+let MODEL = {}, MODEL_HENTET = false, MODEL_FEJL = null;
 let AFG = [], AFGK = {}, F = [], FK = {}, NAVN_SERIE = {}, PORT_FULD = false, START = {};
 // 26-11: landenavne fra region_land (VN = Vietnam). Uden tabellen bruges navnet fra rejsen som før.
 let LANDNAVN = {};
@@ -362,7 +396,7 @@ function startTekst(t) {
 function startCelle(t) {
   const x = START[t]; if (!x || x.startpris == null) return "";
   const u = x.startpris_kilde === "uaendret" || !x.stigninger;
-  return `<div class="lille" title="${startTekst(t)}${x.plan_startpris ? `. Plan: ${kr(x.plan_startpris)}` : ""}">start ${u ? "uændret" : `${tal(x.startpris)} <span class="${x.stigning_pct > 0 ? "op" : x.stigning_pct < 0 ? "ned" : ""}">${krD(x.stigning_kr ?? (x.startpris * x.stigning_pct / 100)).replace(" kr.", "")}</span>`}</div>`;
+  return `<div class="lille" title="${startTekst(t)}${x.plan_startpris ? `. Plan: ${kr(x.plan_startpris)}` : ""}">start ${u ? "uændret" : `${tal(x.startpris)}<br><span class="${x.stigning_pct > 0 ? "op" : x.stigning_pct < 0 ? "ned" : ""}">${krD(x.stigning_kr ?? (x.startpris * x.stigning_pct / 100)).replace(" kr.", "")}</span>`}</div>`;
 }
 function indlaes(forslag, portefoelje) {
   F = forslag.map(r => {
@@ -612,7 +646,7 @@ function tegnSerie(el, k) {
 }
 
 // ---------- tilstand ----------
-const T = { graf: "samlet", fane: "idag", koe: "beslut", region: "", maaned: "", land: "", portLand: "", kunNy: false, soeg: "", sort: null, retning: 1, valgt: null, markeret: new Set(), lukket: new Set(), farve: "prognose", portKun: false, valgt2: null };
+const T = { graf: "samlet", fane: "idag", koe: "beslut", region: "", maaned: "", land: "", portLand: "", kunNy: false, kunSalg: false, gKoe: "alle", gLand: "", gSoeg: "", gSort: null, gRetning: 1, gValgt: null, soeg: "", sort: null, retning: 1, valgt: null, markeret: new Set(), lukket: new Set(), farve: "prognose", portKun: false, valgt2: null };
 // Kun gemte beslutninger styrer køen. En afgang, der blev udsat på en tidligere dag, holdes ude, til tidspunktet er nået (udsat fra pris_forslag_liste).
 const beslutning = r => r.beslutning || (r.udsat ? "senere" : null);
 
@@ -652,6 +686,7 @@ const KOL = [
   { k: "kurve", t: "Salgskurve", s: null },
   { k: "pris", t: "Pris<br>i dag", s: r => r.pris_nu, h: true },
   { k: "fp", t: "Forslag", s: r => r.forslag_pris_fra ?? r.kampagne_pris_til ?? 0, h: true },
+  { k: "gm", t: "Gammel<br>model", s: r => { const m = MODEL[r.turkode]; return m && m.gammel_pris != null ? m.gammel_pris - m.pris_nu : -1e9; }, h: true, tip: "Pointmodellen fra Power BI (den gamle model): dens pris og forskellen til prisen i dag. Den foreslår kun stigninger. \"salg\" = salget siden seneste stigning har løftet dens pris" },
   { k: "besl", t: "", s: r => beslutning(r) || "" },
 ];
 function synlige() {
@@ -664,6 +699,7 @@ function synlige() {
     if (T.maaned && r.afrejse.slice(0, 7) !== T.maaned) return false;
     if (T.land && r.turkode.slice(0, 2) !== T.land) return false;
     if (T.kunNy && !r.nyt) return false;
+    if (T.kunSalg && !MODEL[r.turkode]?.ny_udloest_af_salg) return false;
     if (T.soeg) { const q = T.soeg.toLowerCase(); if (!(r.turkode.toLowerCase().includes(q) || r.navn.toLowerCase().includes(q))) return false; }
     return true;
   });
@@ -723,7 +759,7 @@ function chipProg(p) { const ly = p.kilde === "sidste_aar"; return `<span class=
 function forslagPris(r) {
   if (r.forslag === "hæv" && r.forslag_pris_fra) {
     const a = r.forslag_pris_fra - r.pris_nu, b = r.forslag_pris_til - r.pris_nu;
-    return `<b class="tal">${tal(r.forslag_pris_fra)}${r.forslag_pris_til !== r.forslag_pris_fra ? "–" + tal(r.forslag_pris_til) : ""}</b><div class="lille">${r.forslag_pris_til !== r.forslag_pris_fra ? krD(a).replace(" kr.", "") + "–" + kr(b) : krD(a)}</div>`;
+    return `<b class="tal">${tal(r.forslag_pris_fra)}${r.forslag_pris_til !== r.forslag_pris_fra ? "–" + tal(r.forslag_pris_til) : ""}</b><div class="lille">${r.forslag_pris_til !== r.forslag_pris_fra ? krD(a).replace(" kr.", "") + "–" + tal(b) : krD(a).replace(" kr.", "")}</div>`;
   }
   if (r.forslag === "kampagne" && r.kampagne_pris_fra) {
     const lo = Math.min(r.kampagne_pris_fra, r.kampagne_pris_til), hi = Math.max(r.kampagne_pris_fra, r.kampagne_pris_til);
@@ -747,6 +783,127 @@ function webTxt(r) {
   const kl = a == null ? "" : w > a ? "op" : w < a ? "ned" : "";
   return `<span title="Tursiden for serien ${ser}: ${pct(w)} mod sidste år${a != null ? ` (alle tursider ${pct(a)})` : ""}. Ens på alle afgange i serien."><b class="tal ${kl}">${pct(w)}</b><div class="lille">serie ${ser}</div></span>`;
 }
+// ---------- gammel model (pointmodellen) mod ny model, 07-12 ----------
+async function hentModel() {
+  const { data, error } = await sb.rpc("pris_model_sammenligning");
+  if (error) MODEL_FEJL = error.code === "PGRST202" || /Could not find the function/i.test(error.message) ? "Sammenligningen med den gamle model er ikke bygget endnu." : error.message;
+  else (data || []).forEach(m => { MODEL[m.turkode] = m; });
+  if (!error) { const gl = document.getElementById("gLand"); const koder = [...new Set(Object.values(MODEL).filter(m => m.gammel_forslag === "hæv").map(m => m.turkode.slice(0, 2)))]; gl.insertAdjacentHTML("beforeend", koder.map(k => [k, landNavn(k)]).sort((a, b) => a[1].localeCompare(b[1], "da")).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")); }
+  MODEL_HENTET = true;
+  if (T.fane === "idag") tegnTabel(); else if (T.fane === "gammel") tegnGammel();
+}
+function gmPoint(m) { return `pax-point ${m.gammel_pax_point} af 4 · tid/booking-point ${m.gammel_tid_booking_point} · status-point ${m.gammel_status_point}: ${m.gammel_pax_point + m.gammel_tid_booking_point + m.gammel_status_point} × 500 kr. oven på ${kr(m.gammel_price_min)}, loft ${kr(m.gammel_loft)}`; }
+function gammelCelle(t) {
+  const m = MODEL[t];
+  if (!m) return `<span class="lille">${MODEL_HENTET ? "–" : "…"}</span>`;
+  if (m.gammel_pris == null) return '<span class="lille" title="Serien har ingen startpris i pointmodellen">ingen</span>';
+  if (m.gammel_forslag !== "hæv") return `<span class="lille" title="Pointmodellen siger ${kr(m.gammel_pris)}, ${m.gammel_pris < m.pris_nu ? "under" : "lig med"} prisen i dag. Den gamle model foreslår kun stigninger. ${gmPoint(m)}"><span class="tal" style="color:var(--graa)">${tal(m.gammel_pris)}</span><div class="lille">${m.gammel_pris < m.pris_nu ? "under" : "ens"}</div></span>`;
+  return `<span title="Pointmodellen: ${gmPoint(m)}"><b class="tal gm">${tal(m.gammel_pris)}</b><div class="lille">${krD(m.gammel_pris - m.pris_nu).replace(" kr.", "")}</div>${m.gammel_udloest_af_salg ? '<span class="chip salg" style="margin:0" title="Udløst af nyt salg: salget siden seneste stigning har løftet pointmodellens pris">salg</span>' : ""}</span>`;
+}
+function nyTekst(m) {
+  if (m.ny_forslag === "hæv") return `Hæv til ${tal(m.ny_pris_fra)}${m.ny_pris_til !== m.ny_pris_fra ? "–" + tal(m.ny_pris_til) : ""} kr. (${krD(m.ny_pris_fra - m.pris_nu)}${m.ny_pris_til !== m.ny_pris_fra ? " til " + krD(m.ny_pris_til - m.pris_nu) : ""})`;
+  if (m.ny_forslag === "kampagne") return `Kampagne ${tal(Math.min(m.ny_kampagne_fra, m.ny_kampagne_til))}–${tal(Math.max(m.ny_kampagne_fra, m.ny_kampagne_til))} kr. på et fast antal pladser`;
+  if (m.ny_forslag === "hold øje") return "Hold øje, ingen prisændring";
+  return "Intet forslag i dag";
+}
+function gammelTekst(m) {
+  if (m.gammel_pris == null) return "Ingen pris (serien har ingen startpris i pointmodellen)";
+  return m.gammel_forslag === "hæv" ? `Hæv til ${tal(m.gammel_pris)} kr. (${krD(m.gammel_pris - m.pris_nu)})` : `Ingen stigning. Den siger ${kr(m.gammel_pris)}, ${m.gammel_pris < m.pris_nu ? "under" : "lig med"} prisen i dag`;
+}
+function enighed(m) {
+  return { begge_haev: "Begge vil hæve", gammel_haev_ny_kampagne: "Gammel vil hæve, ny foreslår kampagne", kun_gammel: "Kun den gamle model vil hæve", kun_ny: "Kun den nye model vil hæve", ingen_haev: "Ingen af dem vil hæve" }[m.enige] || "";
+}
+function modelAfsnit(t) {
+  const m = MODEL[t];
+  if (!m) return `<div class="afsnit"><h3>Gammel og ny model</h3><div class="tom">${MODEL_FEJL ? esc(MODEL_FEJL) : MODEL_HENTET ? "Afgangen er ikke med i sammenligningen (kun gruppeafgange 14–365 dage)." : "Henter …"}</div></div>`;
+  const gU = m.gammel_udloest_af_salg
+    ? `Ja. ${tal(m.solgt_siden_stigning)} solgt siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"} løftede pointmodellen fra ${kr(m.gammel_pris_ved_stigning)} til ${kr(m.gammel_pris)}`
+    : m.gammel_forslag === "hæv" ? (m.solgt_siden_stigning > 0 ? `Nej. Salget siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"} (${tal(m.solgt_siden_stigning)}) har ikke ændret pointene` : `Nej. Intet salg siden ${m.seneste_stigning ? "stigningen " + kortDato(m.seneste_stigning) : "salgsstart"}`) : "–";
+  const nU = m.ny_udloest_af_salg ? "Ja. Signalet er salg siden seneste stigning" : m.ny_forslag === "hæv" ? "Nej. Hæv skyldes andre signaler (tempo, få pladser eller foran sidste år)" : "–";
+  return `<div class="afsnit"><h3>Gammel og ny model</h3>
+    <div class="kortsagt" style="margin:0 0 6px">${enighed(m)}.${m.nyt_salg_pax ? ` ${tal(m.nyt_salg_pax)} solgt siden i går.` : ""}</div>
+    <div class="modeller">
+      <div><h4>Gammel model (pointmodellen)</h4><div class="mf">${m.gammel_forslag === "hæv" ? "<b class=\"gm\">" + gammelTekst(m) + "</b>" : gammelTekst(m)}</div>
+        <div class="mu"><b>Udløst af nyt salg:</b> ${gU}</div><div class="mg">${m.gammel_pris != null ? gmPoint(m) : ""}</div></div>
+      <div><h4>Ny model</h4><div class="mf">${m.ny_forslag === "hæv" ? "<b class=\"gm\">" + nyTekst(m) + "</b>" : nyTekst(m)}</div>
+        <div class="mu"><b>Udløst af nyt salg:</b> ${nU}</div><div class="mg">${m.ny_begrundelse ? esc(m.ny_begrundelse) : ""}</div></div>
+    </div>
+    <div class="note">Pointmodellen er genskabt fra Power BI med reel kapacitet og afgangens startpris. Prisen i dag: ${kr(m.pris_nu)}.</div></div>`;
+}
+function modelAfg(t) {
+  const m = MODEL[t]; if (!m) return null;
+  return { turkode: t, afrejse: m.afrejse, dage: m.dage_til_afrejse, max_pax: m.kapacitet, solgt: m.solgt, pris_nu: m.pris_nu, ly_tur: null, ly_solgt: null, solgt_14d: 0, navn: m.navn || "", region: region(t), f: null, p: prognose({ max_pax: m.kapacitet, solgt: m.solgt }) };
+}
+const GKOL = [
+  { k: "turkode", t: "Afgang", s: m => m.turkode },
+  { k: "afrejse", t: "Afrejse", s: m => m.afrejse, h: true },
+  { k: "solgt", t: "Solgt", s: m => m.solgt / (m.kapacitet || 1), h: true },
+  { k: "siden", t: "Solgt siden<br>stigning", s: m => m.solgt_siden_stigning, h: true, tip: "Solgt siden seneste prisstigning (eller salgsstart). I går = solgt siden gårsdagens sidste kørsel" },
+  { k: "tempo", t: "Tempo", s: m => AFGK[m.turkode]?.p?.grad ?? -1, h: true },
+  { k: "pris", t: "Pris<br>i dag", s: m => m.pris_nu, h: true },
+  { k: "gammel", t: "Gammel model", s: m => m.gammel_pris - m.pris_nu, h: true, tip: "Pointmodellens pris og forskellen til prisen i dag" },
+  { k: "ny", t: "Ny model i stedet", s: m => ({ "hæv": 0, "kampagne": 1, "hold øje": 2, intet: 3 }[m.ny_forslag] ?? 4) },
+  { k: "besl", t: "", s: m => m.beslutning || "" },
+];
+function gSynlige() {
+  let L = Object.values(MODEL).filter(m => {
+    if (T.gKoe === "kunny") { if (!(m.ny_forslag === "hæv" && m.gammel_forslag !== "hæv")) return false; }
+    else if (m.gammel_forslag !== "hæv") return false;
+    if (T.gKoe === "salg" && !m.gammel_udloest_af_salg) return false;
+    if (T.gKoe === "uenig" && m.ny_forslag === "hæv") return false;
+    if (T.gLand && m.turkode.slice(0, 2) !== T.gLand) return false;
+    if (T.gSoeg) { const q = T.gSoeg.toLowerCase(); if (!(m.turkode.toLowerCase().includes(q) || (m.navn || "").toLowerCase().includes(q))) return false; }
+    return true;
+  });
+  if (T.gSort) { const k = GKOL.find(c => c.k === T.gSort); L.sort((a, b) => { const x = k.s(a), y = k.s(b); return (x > y ? 1 : x < y ? -1 : 0) * T.gRetning; }); }
+  else L.sort((a, b) => (b.gammel_udloest_af_salg - a.gammel_udloest_af_salg) || ((b.gammel_pris - b.pris_nu) - (a.gammel_pris - a.pris_nu)) || (a.dage_til_afrejse - b.dage_til_afrejse));
+  return L;
+}
+function tegnGammel() {
+  const el = document.getElementById("detalje4");
+  if (!MODEL_HENTET || MODEL_FEJL) {
+    document.getElementById("gThead").innerHTML = "";
+    document.getElementById("gLinjer").innerHTML = `<tr><td style="padding:30px;text-align:center;color:var(--graa)">${MODEL_FEJL ? esc(MODEL_FEJL) : "Henter den gamle models forslag …"}</td></tr>`;
+    return;
+  }
+  const alle = Object.values(MODEL), g = alle.filter(m => m.gammel_forslag === "hæv");
+  document.getElementById("gn-alle").textContent = g.length;
+  document.getElementById("gn-salg").textContent = g.filter(m => m.gammel_udloest_af_salg).length;
+  document.getElementById("gn-uenig").textContent = g.filter(m => m.ny_forslag !== "hæv").length;
+  document.getElementById("gn-kunny").textContent = alle.filter(m => m.ny_forslag === "hæv" && m.gammel_forslag !== "hæv").length;
+  const sd = alle.find(m => m.sammenlign_dato)?.sammenlign_dato;
+  document.getElementById("gNote").innerHTML = `Den gamle model er pointmodellen fra Power BI: ${tal(g.length)} af ${tal(alle.length)} afgange (14–365 dage) har en pointmodelpris over prisen i dag. "Udløst af nyt salg" betyder, at salget siden seneste prisstigning har givet pointmodellen flere point. Ny model i stedet er dagens forslag fra prisudfordreren${sd ? `. "I går" er salg siden ${kortDato(sd)}` : ""}.`;
+  document.getElementById("gThead").innerHTML = GKOL.map(c => `<th class="${c.h ? "h" : ""}" data-s="${c.k === "besl" ? "" : c.k}" title="${c.tip || ""}">${c.t}${T.gSort === c.k ? `<span class="pil">${T.gRetning > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("");
+  const L = gSynlige();
+  let h = "";
+  for (const m of L) {
+    const a = AFGK[m.turkode], fr = FK[m.turkode], b = m.beslutning || (fr ? beslutning(fr) : null);
+    const nyCelle = `${m.ny_forslag === "intet" ? '<span class="chip holdoeje">Intet forslag</span>' : chipForslag(m.ny_forslag)}${m.ny_udloest_af_salg ? '<span class="chip salg" title="Udløst af nyt salg: salg siden seneste prisstigning">salg</span>' : ""}
+      <div class="lille">${m.ny_forslag === "hæv" || m.ny_forslag === "kampagne" ? esc(nyTekst(m)) : m.ny_begrundelse ? esc(m.ny_begrundelse.length > 110 ? m.ny_begrundelse.slice(0, 108) + " …" : m.ny_begrundelse) : ""}</div>`;
+    h += `<tr class="r${T.gValgt === m.turkode ? " valgt" : ""}" data-t="${m.turkode}">
+      <td class="kode"><b>${m.turkode}</b>${m.gammel_udloest_af_salg ? '<span class="chip salg" title="Udløst af nyt salg">salg</span>' : ""}${m.turkode.startsWith("GL") ? '<span class="chip gl">GL</span>' : ""}<span class="navn">${esc(m.navn || NAVN_SERIE[m.turkode.slice(0, 4)] || "")}</span></td>
+      <td class="h tal">${kortDato(m.afrejse)} ${m.afrejse.slice(2, 4)}<div class="lille">${m.dage_til_afrejse} dage</div></td>
+      <td class="h"><div class="bel"><span class="tal"><b>${m.solgt}</b><span class="lille">/${m.kapacitet}</span></span><span class="bar"><i style="width:${Math.min(100, 100 * m.solgt / (m.kapacitet || 1))}%"></i></span></div></td>
+      <td class="h tal"><b>${tal(m.solgt_siden_stigning)}</b><div class="lille">${m.seneste_stigning ? "siden " + kortDato(m.seneste_stigning) : "siden start"}${m.nyt_salg_pax ? ` · +${m.nyt_salg_pax} i går` : ""}</div></td>
+      <td class="h">${a ? chipProg(a.p) : '<span class="lille">–</span>'}</td>
+      <td class="h tal">${tal(m.pris_nu)}</td>
+      <td class="h">${gammelCelle(m.turkode)}</td>
+      <td class="nyb">${nyCelle}</td>
+      <td class="besl-ikon ${b === "følg" ? "foelg" : b === "afvis" ? "afvis" : b === "senere" ? "senere" : ""}" title="${b ? "Ny models forslag: " + b : ""}">${b === "følg" ? "✓" : b === "afvis" ? "✕" : b === "senere" ? "⏱" : ""}</td>
+    </tr>`;
+  }
+  if (!L.length) h = `<tr><td colspan="${GKOL.length}" style="padding:30px;text-align:center;color:var(--graa)">Ingen afgange matcher filtrene.</td></tr>`;
+  document.getElementById("gLinjer").innerHTML = h;
+  if (!T.gValgt || !L.find(m => m.turkode === T.gValgt)) T.gValgt = L[0]?.turkode || null;
+  document.querySelectorAll("#gLinjer tr.r").forEach(tr => tr.classList.toggle("valgt", tr.dataset.t === T.gValgt));
+  if (el.dataset.t !== T.gValgt || !el.innerHTML) tegnDetalje(el, T.gValgt);
+}
+function gVaelg(t) {
+  T.gValgt = t;
+  document.querySelectorAll("#gLinjer tr.r").forEach(tr => tr.classList.toggle("valgt", tr.dataset.t === t));
+  document.querySelector(`#gLinjer tr.r[data-t="${t}"]`)?.scrollIntoView({ block: "nearest" });
+  tegnDetalje(document.getElementById("detalje4"), t);
+}
 function tegnTabel() {
   const L = synlige();
   const th = KOL.map(c => c.k === "vaelg" ? `<th style="width:28px;cursor:default">${c.t}</th>` :
@@ -765,7 +922,7 @@ function tegnTabel() {
         <td><input type="checkbox" class="mk" ${T.markeret.has(r.turkode) ? "checked" : ""} aria-label="Vælg ${r.turkode}"></td>
         <td class="kode"><b>${r.turkode}</b>${r.nyt ? '<span class="chip ny">Ny</span>' : ""}${r.groenland ? '<span class="chip gl">GL</span>' : ""}<span class="navn">${esc(r.navn)}</span></td>
         <td class="h tal">${kortDato(r.afrejse)} ${r.afrejse.slice(2, 4)}<div class="lille">${r.dage} dage</div></td>
-        <td>${chipForslag(r.forslag)}</td>
+        <td>${chipForslag(r.forslag)}${MODEL[r.turkode]?.ny_udloest_af_salg ? '<div><span class="chip salg" style="margin:3px 0 0" title="Udløst af nyt salg: salg siden seneste prisstigning">salg</span></div>' : ""}</td>
         <td class="h">${donut(r)}</td>
         <td class="h"><div class="bel"><span class="tal"><b>${r.solgt}</b><span class="lille">/${r.max_pax}</span></span><span class="bar"><i style="width:${Math.min(100, 100 * r.solgt / (r.max_pax || 1))}%"></i></span></div><div class="lille">${r.s.pladser_tilbage} ledige${navPax(r)}</div></td>
         <td class="h">${chipProg(r.p)}${r.p.kilde === "sidste_aar" ? '<div class="lille">mod sidste år</div>' : ""}${r.s.advarsel_under_kurve ? '<div class="lille ned" title="Bagud på købskurven: overvej en mindre stigning">⚠ advarsel</div>' : ""}</td>
@@ -776,6 +933,7 @@ function tegnTabel() {
         <td>${sparkline(r)}</td>
         <td class="h tal">${tal(r.pris_nu)}${startCelle(r.turkode)}</td>
         <td class="h">${forslagPris(r)}</td>
+        <td class="h">${gammelCelle(r.turkode)}</td>
         <td class="besl-ikon ${b === "følg" ? "foelg" : b === "afvis" ? "afvis" : b === "senere" ? "senere" : ""}" title="${b || "Ikke besluttet"}">${b === "følg" ? "✓" : b === "afvis" ? "✕" : b === "senere" ? "⏱" : ""}</td>
       </tr>`;
     }
@@ -913,7 +1071,7 @@ function tegnDetalje(el, turkode, efterHent) {
   if (turkode && turkode.startsWith("S:")) { const top = el.scrollTop; if (el.dataset.t !== turkode) { el.scrollTop = 0; el.dataset.t = turkode; } tegnSerie(el, turkode.slice(2)); if (efterHent) el.scrollTop = top; return; }
   if (!turkode) { el.innerHTML = `<div class="afsnit tom">Vælg en afgang.</div>`; return; }
   const r = FK[turkode] || null;
-  const a = AFGK[turkode] || udfAfg(turkode);
+  const a = AFGK[turkode] || udfAfg(turkode) || modelAfg(turkode);
   if (!r && !a) { el.innerHTML = `<div class="afsnit tom">${esc(turkode)} findes ikke i porteføljen.</div>`; el.dataset.t = turkode; return; }
   const top = el.scrollTop;
   if (el.dataset.t !== turkode) { el.scrollTop = 0; el.dataset.t = turkode; }
@@ -963,6 +1121,7 @@ function tegnDetalje(el, turkode, efterHent) {
         <div><b class="tal">${tal(s.solgt_14d)}</b><span>solgt 14 dage</span></div>
       </div>
     </div>
+    ${modelAfsnit(r.turkode)}
     ${signalAfsnit(r)}
     ${grafSektion(el, r, lyTur, graf(r, lyTur, budgetPax(r)), `
       <div class="forklar"><span><i style="border-color:#0D5879"></i>i år</span>${KURVE[r.turkode] ? `<span><i style="border-color:#0D5879;border-top-style:dashed;opacity:.6"></i>${r.p.kurve.navn} ved fuld afgang</span>` : ""}${lyTur ? `<span><i style="border-color:#BDBDBD"></i>sidste år (${lyTur})</span>` : ""}<span>▲ prisstigning</span></div>`)}
@@ -1050,9 +1209,10 @@ function tegnAfgangUdenForslag(el, a) {
   const navn = NAVN_SERIE[a.turkode.slice(0, 4)] || "";
   const r = { ...a, s: {}, begrundelser: [] };
   el.innerHTML = `<div class="hoved"><h2>${a.turkode}${kampChip(a.turkode)}</h2><div class="navn">${esc(navn)}</div><div class="lille">Afrejse ${dato(a.afrejse)} · ${a.dage} dage · ${a.region}</div>
-      <div style="margin-top:10px" class="anbef holdoeje"><span class="stor">Intet forslag i dag</span></div>
+      <div style="margin-top:10px" class="anbef holdoeje"><span class="stor">Ny model: intet forslag i dag</span></div>
       <div class="kortsagt">${kortSagt(r)}</div>
       <div class="noegle"><div><b class="tal">${a.solgt}/${a.max_pax}</b><span>solgt</span></div><div><b>${chipProg(a.p)}</b><span>tempo mod købskurven</span></div><div><b class="tal">${a.ly_tur ? tal(a.ly_solgt) : "–"}</b><span>sidste år samme dag</span></div><div><b class="tal">${tal(a.pris_nu)}</b><span>pris i dag</span>${startCelle(a.turkode)}</div></div></div>
+    ${modelAfsnit(a.turkode)}
     ${grafSektion(el, r, a.ly_tur, SALG[a.turkode] || (a.ly_tur && SALG[a.ly_tur]) ? graf(r, a.ly_tur, budgetPax(r)) : '<div class="tom">Salgskurven kommer med maskinrummets detaljekald.</div>', "")}
     <div class="afsnit"><div class="note">Maskinrummet har ikke givet et forslag på afgangen i dag. I den færdige version kan man herfra bede om en ny vurdering eller sætte en påmindelse.</div></div>`;
 }
@@ -1329,8 +1489,8 @@ function skiftFane(f) {
   lukUdfPanel();
   T.fane = f;
   document.querySelectorAll(".faner button").forEach(b => b.setAttribute("aria-selected", b.dataset.fane === f));
-  for (const x of ["idag", "port", "udfald"]) document.getElementById("fane-" + x).classList.toggle("skjult", x !== f);
-  if (f === "idag") tegnTabel(); else if (f === "port") tegnPort(); else tegnUdfald();
+  for (const x of ["idag", "gammel", "port", "udfald"]) document.getElementById("fane-" + x).classList.toggle("skjult", x !== f);
+  if (f === "idag") tegnTabel(); else if (f === "gammel") tegnGammel(); else if (f === "port") tegnPort(); else tegnUdfald();
 }
 function saetKoe(k) { T.koe = k; document.querySelectorAll("#koe button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); T.valgt = null; tegnTabel(); }
 document.querySelectorAll(".faner button").forEach(b => b.onclick = () => skiftFane(b.dataset.fane));
@@ -1357,6 +1517,18 @@ function fyldFiltre() {
   document.getElementById("portLand").insertAdjacentHTML("beforeend", opt([...new Set(AFG.map(a => a.turkode.slice(0, 2)))]));
 }
 document.getElementById("kunNy").onchange = e => { T.kunNy = e.target.checked; tegnTabel(); };
+document.getElementById("kunSalg").onchange = e => { T.kunSalg = e.target.checked; tegnTabel(); };
+document.querySelectorAll("#gKoe button").forEach(b => b.onclick = () => { T.gKoe = b.dataset.k; document.querySelectorAll("#gKoe button").forEach(x => x.setAttribute("aria-pressed", x === b)); T.gValgt = null; tegnGammel(); });
+document.getElementById("gLand").onchange = e => { T.gLand = e.target.value; tegnGammel(); };
+document.getElementById("gSoeg").oninput = e => { T.gSoeg = e.target.value.trim(); tegnGammel(); };
+document.getElementById("gThead").onclick = e => { const th = e.target.closest("th"); if (!th || !th.dataset.s) return; const start = th.dataset.s === "gammel" ? -1 : 1; if (T.gSort === th.dataset.s) { if (T.gRetning === -start) { T.gSort = null; T.gRetning = 1; } else T.gRetning = -start; } else { T.gSort = th.dataset.s; T.gRetning = start; } tegnGammel(); };
+document.getElementById("gLinjer").onclick = e => { const tr = e.target.closest("tr.r"); if (tr) gVaelg(tr.dataset.t); };
+document.getElementById("gExcel").onclick = () => {
+  const kol = ["Turkode", "Rejse", "Afrejse", "Dage", "Kapacitet", "Solgt", "Seneste stigning", "Solgt siden stigning", "Solgt siden i går", "Pris i dag", "Gammel model pris", "Gammel model forskel", "Gammel udløst af nyt salg", "Pax-point", "Tid/booking-point", "Status-point", "Gammel pris ved seneste stigning", "Ny model forslag", "Ny pris fra", "Ny pris til", "Ny kampagne fra", "Ny kampagne til", "Ny udløst af nyt salg", "Ny model begrundelse", "Beslutning (ny model)"];
+  const rk = gSynlige().map(m => [m.turkode, m.navn || "", m.afrejse, m.dage_til_afrejse, m.kapacitet, m.solgt, m.seneste_stigning || "", m.solgt_siden_stigning, m.nyt_salg_pax, m.pris_nu, m.gammel_pris ?? "", m.gammel_pris != null ? m.gammel_pris - m.pris_nu : "", m.gammel_udloest_af_salg ? "ja" : "nej", m.gammel_pax_point, m.gammel_tid_booking_point, m.gammel_status_point, m.gammel_pris_ved_stigning ?? "", m.ny_forslag, m.ny_pris_fra ?? "", m.ny_pris_til ?? "", m.ny_kampagne_fra ?? "", m.ny_kampagne_til ?? "", m.ny_udloest_af_salg ? "ja" : "nej", m.ny_begrundelse || "", m.beslutning || ""]);
+  const csv = "\ufeff" + [kol, ...rk].map(x => x.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "gammel-model-" + IDAG + ".csv"; a.click();
+};
 document.getElementById("soeg").oninput = e => { T.soeg = e.target.value.trim(); tegnTabel(); };
 document.getElementById("thead").onclick = e => { const th = e.target.closest("th"); if (!th || !th.dataset.s) return; const start = th.dataset.s === "signal" ? -1 : 1; if (T.sort === th.dataset.s) { if (T.retning === -start) { T.sort = null; T.retning = 1; } else T.retning = -start; } else { T.sort = th.dataset.s; T.retning = start; } tegnTabel(); };
 document.getElementById("linjer").onclick = e => {
@@ -1381,8 +1553,8 @@ document.getElementById("bulkSenere").onclick = () => bulk("senere");
 document.getElementById("bulkAfvis").onclick = () => bulk("afvis");
 document.getElementById("excel").onclick = () => {
   const L = synlige();
-  const kol = ["Turkode", "Rejse", "Afrejse", "Dage", "Forslag", "Signal-score", "Solgt", "Max pax", "Tempo mod købskurve", "Budget pax", "Tempo mod budget", "Sidste års tur", "Solgt sidste år samme dag", "Køber typisk (dage før)", "Trafik tursiden mod sidste år (%)", "Pris i dag", "Startpris", "Ændring siden start (%)", "Stigninger", "Planens startpris", "Forslag fra", "Forslag til", "Kampagne fra", "Kampagne til", "Pointmodel", "Beslutning", "Begrundelser"];
-  const rk = L.map(r => [r.turkode, r.navn, r.afrejse, r.dage, r.forslag, r.s.signal_score ?? "", r.solgt, r.max_pax, r.p.tekst, budgetTempo(r).bp ?? "", budgetTempo(r).tekst ?? "", r.s.sidste_aars_tur || "", r.s.ly_solgt_nu ?? "", r.s.median_koebsdag ?? "", r.s.web_vaekst_pct ?? "", r.pris_nu, START[r.turkode]?.startpris ?? "", START[r.turkode]?.stigning_pct ?? "", START[r.turkode]?.stigninger ?? "", START[r.turkode]?.plan_startpris ?? "", r.forslag_pris_fra ?? "", r.forslag_pris_til ?? "", r.kampagne_pris_fra ?? "", r.kampagne_pris_til ?? "", r.s.pointmodel_pris ?? "", beslutning(r) || "", (r.begrundelser || []).join(" | ")]);
+  const kol = ["Turkode", "Rejse", "Afrejse", "Dage", "Forslag", "Signal-score", "Solgt", "Max pax", "Tempo mod købskurve", "Budget pax", "Tempo mod budget", "Sidste års tur", "Solgt sidste år samme dag", "Køber typisk (dage før)", "Trafik tursiden mod sidste år (%)", "Pris i dag", "Startpris", "Ændring siden start (%)", "Stigninger", "Planens startpris", "Forslag fra", "Forslag til", "Kampagne fra", "Kampagne til", "Pointmodel", "Gammel model foreslår hæv", "Gammel udløst af nyt salg", "Ny udløst af nyt salg", "Beslutning", "Begrundelser"];
+  const rk = L.map(r => [r.turkode, r.navn, r.afrejse, r.dage, r.forslag, r.s.signal_score ?? "", r.solgt, r.max_pax, r.p.tekst, budgetTempo(r).bp ?? "", budgetTempo(r).tekst ?? "", r.s.sidste_aars_tur || "", r.s.ly_solgt_nu ?? "", r.s.median_koebsdag ?? "", r.s.web_vaekst_pct ?? "", r.pris_nu, START[r.turkode]?.startpris ?? "", START[r.turkode]?.stigning_pct ?? "", START[r.turkode]?.stigninger ?? "", START[r.turkode]?.plan_startpris ?? "", r.forslag_pris_fra ?? "", r.forslag_pris_til ?? "", r.kampagne_pris_fra ?? "", r.kampagne_pris_til ?? "", MODEL[r.turkode]?.gammel_pris ?? r.s.pointmodel_pris ?? "", MODEL[r.turkode] ? (MODEL[r.turkode].gammel_forslag === "hæv" ? "ja" : "nej") : "", MODEL[r.turkode] ? (MODEL[r.turkode].gammel_udloest_af_salg ? "ja" : "nej") : "", MODEL[r.turkode] ? (MODEL[r.turkode].ny_udloest_af_salg ? "ja" : "nej") : "", beslutning(r) || "", (r.begrundelser || []).join(" | ")]);
   const csv = "﻿" + [kol, ...rk].map(x => x.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "prisforslag-" + IDAG + ".csv"; a.click();
 };
@@ -1413,8 +1585,16 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") { if (iFelt) document.activeElement.blur(); T.markeret.clear(); if (T.fane === "idag") tegnTabel(); return; }
   if (iFelt) return;
   if (e.key === "1") return skiftFane("idag");
-  if (e.key === "2") return skiftFane("port");
-  if (e.key === "3") return skiftFane("udfald");
+  if (e.key === "2") return skiftFane("gammel");
+  if (e.key === "3") return skiftFane("port");
+  if (e.key === "4") return skiftFane("udfald");
+  if (T.fane === "gammel") {
+    const G = gSynlige(), j = G.findIndex(m => m.turkode === T.gValgt);
+    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); const n = G[Math.min(G.length - 1, j + 1)]; if (n) gVaelg(n.turkode); }
+    else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); const n = G[Math.max(0, j - 1)]; if (n) gVaelg(n.turkode); }
+    else if (e.key === "/") { e.preventDefault(); document.getElementById("gSoeg").focus(); }
+    return;
+  }
   if (T.fane !== "idag") return;
   const L = synlige(), i = L.findIndex(r => r.turkode === T.valgt), el = document.getElementById("detalje");
   if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); const n = L[Math.min(L.length - 1, i + 1)]; if (n) { T.valgt = n.turkode; markerValgt(); tegnDetalje(el, T.valgt); } }
@@ -1445,6 +1625,7 @@ async function start() {
   if (!st.error && st.data?.length) st.data.forEach(x => { START[x.turkode] = x; });
   // 11-11: budget pax pr. afgang ("Forventet antal pax" i NAV, ellers budget_afgang) som linje i salgsgrafen
   hentKampagner();
+  hentModel();
   sb.rpc("pris_budget_afgang_liste").then(({ data: bd, error: be }) => { if (!be && bd) bd.forEach(x => { BUDGET[x.turkode] = x; }); BUDGET_HENTET = true; if (T.fane === "idag") tegnTabel(); for (const id of ["detalje", "detalje2", "detalje3"]) { const el = document.getElementById(id); if (el?.dataset.t) tegnDetalje(el, el.dataset.t, true); } });
   IDAG = data[0].dato;
   indlaes(data, port);

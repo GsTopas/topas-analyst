@@ -838,6 +838,7 @@ const GKOL = [
   { k: "turkode", t: "Afgang", s: m => m.turkode },
   { k: "afrejse", t: "Afrejse", s: m => m.afrejse, h: true },
   { k: "solgt", t: "Solgt", s: m => m.solgt / (m.kapacitet || 1), h: true },
+  { k: "ly", t: "Sidste<br>år", s: m => { const a = AFGK[m.turkode]; return a?.ly_tur && a.ly_solgt != null ? m.solgt - a.ly_solgt : -999; }, h: true, tip: "Solgt på samme turkode sidste år samme antal dage før afrejse, og hvor mange pladser afgangen er foran eller bagud" },
   { k: "siden", t: "Solgt siden<br>stigning", s: m => m.solgt_siden_stigning, h: true, tip: "Solgt siden seneste prisstigning (eller salgsstart). I går = solgt siden gårsdagens sidste kørsel" },
   { k: "tempo", t: "Tempo", s: m => AFGK[m.turkode]?.p?.grad ?? -1, h: true },
   { k: "pris", t: "Pris<br>i dag", s: m => m.pris_nu, h: true },
@@ -845,6 +846,13 @@ const GKOL = [
   { k: "ny", t: "Ny model i stedet", s: m => ({ "hæv": 0, "kampagne": 1, "hold øje": 2, intet: 3 }[m.ny_forslag] ?? 4) },
   { k: "besl", t: "", s: m => m.beslutning || "" },
 ];
+// 07-12 (Gorm): solgt mod samme tidspunkt sidste år, som kolonnen Sidste år i I dag
+function lyCelle(m) {
+  const a = AFGK[m.turkode], f = FK[m.turkode];
+  if (!a?.ly_tur || a.ly_solgt == null) return '<span class="lille">ingen</span>';
+  const ly = a.ly_solgt, d = m.solgt - ly, lyMax = f?.s?.ly_max_pax;
+  return `<span title="${esc(a.ly_tur)}: ${tal(ly)} solgt samme antal dage før afrejse"><b class="tal">${tal(ly)}</b>${lyMax != null ? `<span class="lille">/${tal(lyMax)}</span>` : ""}<div class="lille ${d > 0 ? "op" : d < 0 ? "ned" : ""}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} pladser</div></span>`;
+}
 function gSynlige() {
   let L = Object.values(MODEL).filter(m => {
     if (T.gKoe === "kunny") { if (!(m.ny_forslag === "hæv" && m.gammel_forslag !== "hæv")) return false; }
@@ -884,6 +892,7 @@ function tegnGammel() {
       <td class="kode"><b>${m.turkode}</b>${m.gammel_udloest_af_salg ? '<span class="chip salg" title="Udløst af nyt salg">salg</span>' : ""}${m.turkode.startsWith("GL") ? '<span class="chip gl">GL</span>' : ""}<span class="navn">${esc(m.navn || NAVN_SERIE[m.turkode.slice(0, 4)] || "")}</span></td>
       <td class="h tal">${kortDato(m.afrejse)} ${m.afrejse.slice(2, 4)}<div class="lille">${m.dage_til_afrejse} dage</div></td>
       <td class="h"><div class="bel"><span class="tal"><b>${m.solgt}</b><span class="lille">/${m.kapacitet}</span></span><span class="bar"><i style="width:${Math.min(100, 100 * m.solgt / (m.kapacitet || 1))}%"></i></span></div></td>
+      <td class="h">${lyCelle(m)}</td>
       <td class="h tal"><b>${tal(m.solgt_siden_stigning)}</b><div class="lille">${m.seneste_stigning ? "siden " + kortDato(m.seneste_stigning) : "siden start"}${m.nyt_salg_pax ? ` · +${m.nyt_salg_pax} i går` : ""}</div></td>
       <td class="h">${a ? chipProg(a.p) : '<span class="lille">–</span>'}</td>
       <td class="h tal">${tal(m.pris_nu)}</td>

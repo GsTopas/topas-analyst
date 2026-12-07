@@ -648,7 +648,8 @@ function tegnSerie(el, k) {
 // ---------- tilstand ----------
 const T = { graf: "samlet", fane: "idag", koe: "beslut", region: "", maaned: "", land: "", portLand: "", kunNy: false, kunSalg: false, gKoe: "alle", gLand: "", gSoeg: "", gSort: null, gRetning: 1, gValgt: null, soeg: "", sort: null, retning: 1, valgt: null, markeret: new Set(), lukket: new Set(), farve: "prognose", portKun: false, valgt2: null };
 // Kun gemte beslutninger styrer køen. En afgang, der blev udsat på en tidligere dag, holdes ude, til tidspunktet er nået (udsat fra pris_forslag_liste).
-const beslutning = r => r.beslutning || (r.udsat ? "senere" : null);
+// 07-12 (Gorm): et afvist hæv holdes ude, til afgangen får nyt salg (udsat_til = "afvist")
+const beslutning = r => r.beslutning || (r.udsat ? (r.udsat_til === "afvist" ? "afvis" : "senere") : null);
 
 // ---------- nøgletal ----------
 function tegnKpi() {
@@ -1148,7 +1149,7 @@ function tegnDetalje(el, turkode, efterHent) {
       <div class="aarsager ${b.beslutning === "afvis" ? "vis" : ""}" id="aarsager">${["Gruppe eller blokbooking på vej", "Omkostning eller fly ændrer sig", "Konkurrent er billigere", "Markedsføring er planlagt", "For tidligt", "Data er forkerte", "Andet"].map(x => `<button data-a="${x}" aria-pressed="${b.aarsag === x}">${x}</button>`).join("")}</div>
       <div class="aarsager ${b.beslutning === "senere" ? "vis" : ""}" id="senere">${["I morgen", "Om 7 dage", "Ved næste tjekpunkt", "Ved næste salg"].map(x => `<button data-u="${x}" aria-pressed="${b.udsaet === x}">${x}</button>`).join("")}</div>
       <textarea id="fb" placeholder="Hvorfor? Fx hvis du er uenig (valgfrit). Det bruges til at gøre forslagene bedre.">${esc(b.feedback || "")}</textarea>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="knap primaer" id="gem" ${b.beslutning ? "" : "disabled"}>Gem og næste <kbd style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">↵</kbd></button><span class="lille" id="gemt">${r.beslutning ? `Gemt: ${esc(r.beslutning)}${r.valgt_pris ? " · " + kr(r.valgt_pris) : ""}${r.initialer ? " (" + esc(r.initialer) + ")" : ""}` : r.udsat ? `Udsat${r.udsat_til_dato ? " til " + dato(r.udsat_til_dato) : ""}` : ""}</span>${r.beslutning ? '<button class="knap" id="fortryd" style="margin-left:auto">Fortryd</button>' : ""}</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="knap primaer" id="gem" ${b.beslutning ? "" : "disabled"}>Gem og næste <kbd style="background:none;color:#fff;border-color:rgba(255,255,255,.5)">↵</kbd></button><span class="lille" id="gemt">${r.beslutning ? `Gemt: ${esc(r.beslutning)}${r.valgt_pris ? " · " + kr(r.valgt_pris) : ""}${r.initialer ? " (" + esc(r.initialer) + ")" : ""}` : r.udsat ? (r.udsat_til === "afvist" ? `Afvist${r.udsat_besluttet ? " " + dato(r.udsat_besluttet) : ""}. Kommer igen ved nyt salg` : `Udsat${r.udsat_til_dato ? " til " + dato(r.udsat_til_dato) : ""}`) : ""}</span>${r.beslutning ? '<button class="knap" id="fortryd" style="margin-left:auto">Fortryd</button>' : ""}</div>
       <div class="genveje"><kbd>↑</kbd><kbd>↓</kbd> skift afgang · <kbd>F</kbd> <kbd>A</kbd> <kbd>S</kbd> beslut · <kbd>X</kbd> markér · <kbd>/</kbd> søg</div>
     </div>
     <div class="afsnit"><h3>I år mod sidste år</h3>${lyTabel}</div>
